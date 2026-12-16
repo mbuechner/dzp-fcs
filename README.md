@@ -58,12 +58,11 @@ The WAR uses `javax.servlet`; Tomcat 10/11 requires Jakarta migration. The Docke
 
 ## Container releases
 
-The [Docker workflow](.github/workflows/docker-publish.yml) runs on `main` and builds `linux/amd64` from the source and Dockerfile at the release tag.
+[Digestwerk](https://github.com/mbuechner/digestwerk/tree/56b281c21174a277294ab227e365f2c596605792) delivers one Tomcat service. The [workflow](.github/workflows/dzp-fcs.yml) runs Maven in the pinned Corretto 25 builder and tests the entrypoint. [Renovate](renovate.json) tracks Maven Central, CLARIN, Actions and all three Docker bases. Merge digest and patch PRs only after `dzp-fcs / checks` and the other PR checks pass on the current head. Major upgrades require review.
 
-- **Triggers** — Stable GitHub Release (tag a commit with the workflow), daily at 08:17 Europe/Berlin, or **Actions → Docker → Run workflow** on `main` with optional `release_tag`.
-- **Rebuild** — Release commit changed, base-image digest changed, or GHCR version tag missing. Otherwise, rescan the existing digest.
-- **Checks** — SRU Explain (`CONTAINER_HTTP_PATH`) → image and optional CycloneDX CVE scans → Cosign → GHCR. Fixable High or Critical CVEs block publication.
-- **Tags** — Every published image gets its version tag. The maintained release also gets `latest` and `tagged`. It defaults to the latest stable release and can be pinned with `CONTAINER_RELEASE_TAG`.
+For each new `main` revision, the publisher creates and checks out the published `dzp-fcs-<commit>` GitHub release. The build uses context `.` and `linux/amd64`. At 08:17 Europe/Berlin it rescans the stored `candidate-<commit>`, including blocked candidates. Syft must find Jackson and RPMs in CycloneDX. Trivy blocks every CRITICAL and any HIGH with a fix. An anonymous pull, HTTP 200 on `GET /?operation=explain` (8080) and Cosign verification of both image and SBOM precede promotion to `ghcr.io/mbuechner/dzp-fcs/dzp-fcs:verified`. A persistent blocker keeps one issue open and leaves the promoted tag unchanged.
+
+Delivery defaults to GHCR. Leave `DIGESTWERK_REGISTRY_ONLY` unset or true until a test namespace and a scoped `DZP_FCS_OPENSHIFT_KUBECONFIG` are approved. The [OpenShift template](https://github.com/mbuechner/digestwerk/blob/56b281c21174a277294ab227e365f2c596605792/openshift/app.yaml) also needs writable ephemeral mounts for Tomcat's `webapps`, `work`, `temp` and `logs` directories. The previous package's `latest` and `tagged` tags are no longer updated.
 
 ## Configure
 

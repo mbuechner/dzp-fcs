@@ -1,0 +1,63 @@
+name: dzp-fcs
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 8 * * *'
+      timezone: Europe/Berlin
+  workflow_dispatch:
+    inputs:
+      digest:
+        description: Optional historical sha256 digest to scan without publishing
+        type: string
+        required: false
+
+permissions: {}
+
+jobs:
+  dzp-fcs:
+    name: dzp-fcs
+    uses: mbuechner/digestwerk/.github/workflows/delivery.yml@56b281c21174a277294ab227e365f2c596605792
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      issues: write
+    with:
+      service: dzp-fcs
+      context: '.'
+      test_command: |
+        builder=$(awk '/^FROM / { print $2; exit }' Dockerfile)
+        docker run --rm --platform linux/amd64 -v "$PWD:/workspace" -w /workspace \
+          "$builder" mvn -B -ntp package
+        sh config/tests/docker-entrypoint-test.sh
+      port: 8080
+      ready_path: '/?operation=explain'
+      app_purl: 'pkg:maven/tools.jackson.core/jackson-databind@'
+      audit_digest: ${{ inputs.digest || '' }}
+      registry_only: ${{ vars.DIGESTWERK_REGISTRY_ONLY != 'false' }}
+    secrets:
+      OPENSHIFT_KUBECONFIG: ${{ secrets.DZP_FCS_OPENSHIFT_KUBECONFIG }}
+
+  dependency-submission:
+    if: github.event_name == 'push'
+    needs: dzp-fcs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Amazon Corretto 25 LTS
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: corretto
+          java-version: '25'
+          cache: maven
+      - name: Update dependency graph
+        uses: advanced-security/maven-dependency-submission-action@a64327a7329c9939cf675e458452febe1894a70c # v6.0.1
