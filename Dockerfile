@@ -9,7 +9,7 @@ RUN if [ -n "${SOURCE_DATE_EPOCH}" ]; then \
  && mvn -B -ntp "$@" package
 
 # Tomcat 9 provides the javax.servlet API required by the WAR.
-FROM docker.io/library/tomcat:9-jre25-temurin-noble@sha256:0d71ddd3ff6fa442841488948fc7d7d836838f50bf294f511e5529d8cc253164 AS tomcat
+FROM docker.io/library/tomcat:11-jre25-temurin-noble@sha256:df9e08b459b7cb8bc9a98820f5a61cb8e88686c0af20f12716fe3f8dc2b72512 AS tomcat
 RUN rm -rf "${CATALINA_HOME}/native-jni-lib" "${CATALINA_HOME}/webapps.dist" \
            "${CATALINA_HOME}/webapps/"*
 
