@@ -1,0 +1,147 @@
+{
+  "workflow": "56b281c21174a277294ab227e365f2c596605792",
+  "legacy": "sha256:a294a66a97fc525c24e90bd074cdcebbb24941227ce0f49171d808b6223160a7",
+  "initial": {
+    "release": "dzp-fcs-62b92860d5a31acc801ae868b944aad9146e2940",
+    "published": "2026-12-16T19:23:02Z",
+    "run": 49883439806,
+    "image": "sha256:9db34dce51d33a1533b46462bc60b511b77c333b5324442e90b95f404fa99709",
+    "config": "sha256:1ece2b7ccb2b6d2df7ff1aed9cfbb56486e2d0d7be8cf07438306825c02a242f",
+    "app": "pkg:maven/tools.jackson.core/jackson-databind@3.3.0",
+    "components": {
+      "maven": 65,
+      "rpm": 144
+    },
+    "scanTime": "2026-12-16T19:24:58.886390257Z",
+    "findings": {
+      "MEDIUM": 7
+    },
+    "evidence": {
+      "id": 17041225028,
+      "digest": "sha256:204d2d1f96c3d981df416530e4969640c0797cedd49ee40caa211265e7162c20",
+      "sbom": "ee8dce71abbf20032f0a8a602915308874d7985d56ac038a8cfbc9b2565caf99",
+      "trivy": "27ee3dd9dbbb5b9c3a02990061eebbfd9b931d37444158a05642ded036941dd7"
+    },
+    "war": [
+      "WEB-INF/lib/jackson-databind-2.22.4.jar",
+      "WEB-INF/lib/jackson-databind-3.3.0.jar",
+      "WEB-INF/lib/log4j-core-2.26.1.jar"
+    ],
+    "explain": 200,
+    "pr": 4,
+    "job": 153725398864,
+    "builds": 1,
+    "candidateChecked": "2026-12-16T19:24:21.5509672Z",
+    "verified": "2026-12-16T19:25:44.9018361Z",
+    "cyclonedx": "1.7",
+    "checks": 49883146278
+  },
+  "patch": {
+    "release": "dzp-fcs-6b6e6eb7a419066028f83b45346cc274998acfa2",
+    "published": "2026-12-16T19:36:39Z",
+    "run": 49885094899,
+    "image": "sha256:881f01261240b599153855d1a16009dbc1c10354fc84c2c4f7ac47dae8532523",
+    "config": "sha256:6a0fe1e4ea0fb0a56cef470d70fdc4a21da4bfa2dcf8f47e2ee17307d145bc35",
+    "app": "pkg:maven/tools.jackson.core/jackson-databind@3.3.1",
+    "cyclonedx": "1.7",
+    "components": {
+      "maven": 65,
+      "rpm": 144
+    },
+    "scanTime": "2026-12-16T19:38:23.754651648Z",
+    "findings": {
+      "MEDIUM": 7
+    },
+    "evidence": {
+      "id": 17040682759,
+      "digest": "sha256:86c3720f3c31bd9d0880108e0fcc0f67d448a9b775d65b00f5e3228d4f209468",
+      "sbom": "5977665954d2cb7380dcdab4d4e975c19741dfe3a68e61b6e01e67e37ba37ae7",
+      "trivy": "60b9815ae48852e1731dc5c7bfb9546641dd70b0185b35d8b7e9d0c170ceb359"
+    },
+    "war": [
+      "WEB-INF/lib/jackson-databind-2.22.4.jar",
+      "WEB-INF/lib/jackson-databind-3.3.1.jar",
+      "WEB-INF/lib/log4j-core-2.26.1.jar"
+    ],
+    "explain": 200,
+    "pr": 6,
+    "beforePromotion": {
+      "observed": "2026-12-16T19:38:02Z",
+      "verified": "sha256:9db34dce51d33a1533b46462bc60b511b77c333b5324442e90b95f404fa99709"
+    },
+    "job": 153735432417,
+    "builds": 1,
+    "candidateChecked": "2026-12-16T19:37:47.7859429Z",
+    "verified": "2026-12-16T19:38:47.3233613Z",
+    "checks": 49884737346
+  },
+  "base": {
+    "release": "dzp-fcs-1138147854d871c14b913443a474bc08b17bd16f",
+    "published": "2026-12-16T19:40:34Z",
+    "run": 49887034042,
+    "image": "sha256:233d0e87d9c4f38de33ad8aa14d424d3f2b10e703a3823e210ec242b572894d4",
+    "config": "sha256:5c79ce47fe495659350f65dcbef5c916510f2d019e18bb23d64c533b101e73c8",
+    "app": "pkg:maven/tools.jackson.core/jackson-databind@3.3.1",
+    "cyclonedx": "1.7",
+    "components": {
+      "maven": 65,
+      "rpm": 144
+    },
+    "scanTime": "2026-12-16T19:42:05.139092774Z",
+    "findings": {
+      "MEDIUM": 7
+    },
+    "evidence": {
+      "id": 17041830561,
+      "digest": "sha256:0b864d88722d87dc07c5bfe1f34b3410d0a6c71c37215432316b077d112264b8",
+      "sbom": "61cc8445b98d7eceea0bff409b47eb1743736bfd12ce45e5bef0b90cad22d419",
+      "trivy": "5e80de10d576c1b648a1318aed34d757fd50fab5ab71d2e6289b59eed5610658"
+    },
+    "war": [
+      "WEB-INF/lib/jackson-databind-2.22.4.jar",
+      "WEB-INF/lib/jackson-databind-3.3.1.jar",
+      "WEB-INF/lib/log4j-core-2.26.1.jar"
+    ],
+    "explain": 200,
+    "pr": 5,
+    "job": 153738123256,
+    "builds": 1,
+    "candidateChecked": "2026-12-16T19:41:32.3570877Z",
+    "verified": "2026-12-16T19:42:35.0794140Z",
+    "beforePromotion": {
+      "observed": "2026-12-16T19:41:47Z",
+      "verified": "sha256:881f01261240b599153855d1a16009dbc1c10354fc84c2c4f7ac47dae8532523"
+    },
+    "checks": 49885188336,
+    "from": "docker.io/library/amazoncorretto:25@sha256:a63dc70f13a34fb06b083223f4576b1f69ee7f0275d1a2344f6d51cb10f612b4",
+    "to": "docker.io/library/amazoncorretto:25@sha256:7fa67318e5625b0aa99cffdef375bf2d70408dec6439ebb5715dc274406f951e"
+  },
+  "rescan": {
+    "release": "dzp-fcs-1138147854d871c14b913443a474bc08b17bd16f",
+    "published": "2026-12-16T19:40:34Z",
+    "run": 49887798826,
+    "image": "sha256:233d0e87d9c4f38de33ad8aa14d424d3f2b10e703a3823e210ec242b572894d4",
+    "config": "sha256:5c79ce47fe495659350f65dcbef5c916510f2d019e18bb23d64c533b101e73c8",
+    "app": "pkg:maven/tools.jackson.core/jackson-databind@3.3.1",
+    "cyclonedx": "1.7",
+    "components": {
+      "maven": 65,
+      "rpm": 144
+    },
+    "scanTime": "2026-12-16T19:43:59.478748296Z",
+    "findings": {
+      "MEDIUM": 7
+    },
+    "evidence": {
+      "id": 17041970812,
+      "digest": "sha256:d42198f4b96fbfc17dfc6117f569f14ec53dc1a5b364c3c39055fa6c25239633",
+      "sbom": "3bd8ab218a2617d03218326094d2832509174ced346069fd145becb8b958b2e3",
+      "trivy": "361c6d4554b10150ba61a2105c12e3db761f2d31effc3cee5da7f16f779ad754"
+    },
+    "verifiedAgainst": 49887034042,
+    "job": 153740343680,
+    "builds": 0,
+    "candidateChecked": "2026-12-16T19:43:30.7853829Z",
+    "verified": "2026-12-16T19:44:03.5040420Z"
+  }
+}
