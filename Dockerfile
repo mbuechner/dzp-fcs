@@ -13,7 +13,7 @@ FROM docker.io/library/tomcat:9-jre25-temurin-noble@sha256:0d71ddd3ff6fa44284148
 RUN rm -rf "${CATALINA_HOME}/native-jni-lib" "${CATALINA_HOME}/webapps.dist" \
            "${CATALINA_HOME}/webapps/"*
 
-FROM docker.io/library/amazoncorretto:25@sha256:a63dc70f13a34fb06b083223f4576b1f69ee7f0275d1a2344f6d51cb10f612b4
+FROM docker.io/library/amazoncorretto:27@sha256:96d55dc4c9c80c9c5760837c210dc01fa572441694054b921b8c8f414c3bfb9d
 LABEL maintainer="Michael Büchner <m.buechner@dnb.de>"
 
 # The Corretto image still contains expat 2.8.3. Use a fixed AL2023 snapshot.
