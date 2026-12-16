@@ -1,0 +1,43 @@
+{
+  "before": {
+    "pod": "cdabeca36fa1c7acab5d237029b4da8eb03d413d723fb847d0e9d10f4db667a9",
+    "manifest": "sha256:881f01261240b599153855d1a16009dbc1c10354fc84c2c4f7ac47dae8532523",
+    "imageID": "sha256:6a0fe1e4ea0fb0a56cef470d70fdc4a21da4bfa2dcf8f47e2ee17307d145bc35",
+    "explain": 200
+  },
+  "legacy": "sha256:a294a66a97fc525c24e90bd074cdcebbb24941227ce0f49171d808b6223160a7",
+  "attempts": [
+    {
+      "scanned": "2026-12-16T20:40:59.2183075+01:00",
+      "blocked": 45,
+      "rolling": "sha256:881f01261240b599153855d1a16009dbc1c10354fc84c2c4f7ac47dae8532523"
+    },
+    {
+      "scanned": "2026-12-16T20:41:00.8275749+01:00",
+      "blocked": 45,
+      "rolling": "sha256:881f01261240b599153855d1a16009dbc1c10354fc84c2c4f7ac47dae8532523"
+    },
+    {
+      "scanned": "2026-12-16T20:41:02.5316675+01:00",
+      "blocked": 45,
+      "rolling": "sha256:881f01261240b599153855d1a16009dbc1c10354fc84c2c4f7ac47dae8532523"
+    }
+  ],
+  "simulated_issue_writes": [
+    "POST"
+  ],
+  "failure": "GET /WEB-INF/ returned 404",
+  "withdrawn": "sha256:9db34dce51d33a1533b46462bc60b511b77c333b5324442e90b95f404fa99709",
+  "after": {
+    "pod": "ba4e476b64cf736f20fe4915a1e9c6ae2bc42d65a7cab81cdd1c63a95d23252d",
+    "manifest": "sha256:881f01261240b599153855d1a16009dbc1c10354fc84c2c4f7ac47dae8532523",
+    "imageID": "sha256:6a0fe1e4ea0fb0a56cef470d70fdc4a21da4bfa2dcf8f47e2ee17307d145bc35",
+    "explain": 200
+  },
+  "rolling": "sha256:881f01261240b599153855d1a16009dbc1c10354fc84c2c4f7ac47dae8532523",
+  "activations": [
+    "sha256:881f01261240b599153855d1a16009dbc1c10354fc84c2c4f7ac47dae8532523",
+    "sha256:9db34dce51d33a1533b46462bc60b511b77c333b5324442e90b95f404fa99709",
+    "sha256:881f01261240b599153855d1a16009dbc1c10354fc84c2c4f7ac47dae8532523"
+  ]
+}

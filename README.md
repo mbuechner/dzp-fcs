@@ -29,7 +29,7 @@ Example integrations from the original project documentation:
 From a [source checkout](docs/development.md#get-the-sources):
 
 ```bash
-docker build -t dzp-fcs .
+docker build --platform linux/amd64 -t dzp-fcs .
 docker run --rm -p 8080:8080 dzp-fcs
 ```
 
@@ -52,17 +52,44 @@ Requires JDK 25 and Maven. CI and the container build use Amazon Corretto 25.
 ```bash
 mvn -B package              # tests, target/dzp-fcs.war and target/dzp-fcs-sbom.json
 mvn -B spotbugs:check       # static analysis after compilation
+sh config/tests/docker-entrypoint-test.sh
 ```
 
 The WAR uses `javax.servlet`; Tomcat 10/11 requires Jakarta migration. The Docker build supplies the Java/Maven toolchain. [Development notes](docs/development.md) cover packages, checks and protocol limitations.
 
 ## Container releases
 
-[Digestwerk](https://github.com/mbuechner/digestwerk/tree/56b281c21174a277294ab227e365f2c596605792) delivers one Tomcat service. The [workflow](.github/workflows/dzp-fcs.yml) runs Maven in the pinned Corretto 25 builder and tests the entrypoint. [Renovate](renovate.json) tracks Maven Central, CLARIN, Actions and all three Docker bases. Merge digest and patch PRs only after `dzp-fcs / checks` and the other PR checks pass on the current head. Major upgrades require review.
+[CI](.github/workflows/dzp-fcs.yml) tests one Tomcat service in the pinned Corretto builder. Run `renovate mbuechner/dzp-fcs` with a GitHub token. The [configuration](renovate.json) covers Docker, Maven (including CLARIN) and Actions. Merge digests and patches manually after `dzp-fcs / checks` and GitGuardian pass. [Corretto 27](https://github.com/mbuechner/dzp-fcs/pull/7) and [Tomcat 11](https://github.com/mbuechner/dzp-fcs/pull/8) need review.
 
-For each new `main` revision, the publisher creates and checks out the published `dzp-fcs-<commit>` GitHub release. The build uses context `.` and `linux/amd64`. At 08:17 Europe/Berlin it rescans the stored `candidate-<commit>`, including blocked candidates. Syft must find Jackson and RPMs in CycloneDX. Trivy blocks every CRITICAL and any HIGH with a fix. An anonymous pull, HTTP 200 on `GET /?operation=explain` (8080) and Cosign verification of both image and SBOM precede promotion to `ghcr.io/mbuechner/dzp-fcs/dzp-fcs:verified`. A persistent blocker keeps one issue open and leaves the promoted tag unchanged.
+[Digestwerk](https://github.com/mbuechner/digestwerk/tree/56b281c21174a277294ab227e365f2c596605792) builds published `dzp-fcs-<commit>` releases from `.` for `linux/amd64`. At 08:17 Europe/Berlin it rescans `candidate-<commit>`, including blocked candidates. Syft inventories Jackson and OS packages. Trivy blocks all CRITICAL and fixable HIGH findings. Only after an anonymous pull, SRU Explain on port 8080 and Cosign verification of image and SBOM does `verified` move. The old `latest` and `tagged` tags are frozen.
 
-Delivery defaults to GHCR. Leave `DIGESTWERK_REGISTRY_ONLY` unset or true until a test namespace and a scoped `DZP_FCS_OPENSHIFT_KUBECONFIG` are approved. The [OpenShift template](https://github.com/mbuechner/digestwerk/blob/56b281c21174a277294ab227e365f2c596605792/openshift/app.yaml) also needs writable ephemeral mounts for Tomcat's `webapps`, `work`, `temp` and `logs` directories. The previous package's `latest` and `tagged` tags are no longer updated.
+### Evidence from 16 December 2026
+
+| Change | Result |
+|---|---|
+| [Renovate #6](https://github.com/mbuechner/dzp-fcs/pull/6) · Jackson 3.3.0 → 3.3.1 | [Release](https://github.com/mbuechner/dzp-fcs/releases/tag/dzp-fcs-6b6e6eb7a419066028f83b45346cc274998acfa2) · [signed image](https://github.com/mbuechner/dzp-fcs/actions/runs/49885094899) `sha256:881f01261240b599153855d1a16009dbc1c10354fc84c2c4f7ac47dae8532523`. The WAR and signed SBOM contained 3.3.1. CycloneDX inventoried 65 Maven and 144 RPM components. Trivy reported seven MEDIUM findings and no blockers. |
+| [Renovate #5](https://github.com/mbuechner/dzp-fcs/pull/5) · Corretto 25 digest only | [Release](https://github.com/mbuechner/dzp-fcs/releases/tag/dzp-fcs-1138147854d871c14b913443a474bc08b17bd16f) · [one build](https://github.com/mbuechner/dzp-fcs/actions/runs/49887034042) · [rescan without a build](https://github.com/mbuechner/dzp-fcs/actions/runs/49887798826). Both checked `sha256:233d0e87d9c4f38de33ad8aa14d424d3f2b10e703a3823e210ec242b572894d4`. |
+| [Isolated Podman drill](proof/podman.json) | Three scans of the legacy image returned 45 fixable HIGH findings each. One POST to an in-memory issue tracker, unchanged local `rolling`. A wrong probe (404) triggered rollback to `881f0126…`. A new pod returned HTTP 200 with the original `imageID` (`sha256:6a0fe1e4ea0fb0a56cef470d70fdc4a21da4bfa2dcf8f47e2ee17307d145bc35`). The next attempt skipped the withdrawn image. |
+
+[Full digests, scan times and artifact hashes](proof/releases.json) · Repeat with Bash, gh, jq and Cosign 3. The local drill requires Python 3.10+, Podman, regctl and Trivy. New advisories can change the result.
+
+```bash
+mkdir -p target
+pin=$(jq -r .workflow proof/releases.json)
+digest=$(jq -r .patch.image proof/releases.json)
+image=ghcr.io/mbuechner/dzp-fcs/dzp-fcs@$digest
+identity=(--certificate-identity "https://github.com/mbuechner/digestwerk/.github/workflows/delivery.yml@$pin"
+          --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          --certificate-github-workflow-repository mbuechner/dzp-fcs)
+cosign verify "${identity[@]}" "$image"
+cosign verify-attestation "${identity[@]}" --type cyclonedx "$image" > target/attestations.json
+gh workflow run dzp-fcs.yml --ref main  # add -f digest="$digest" for a historical audit only
+git clone https://github.com/mbuechner/digestwerk.git target/digestwerk
+git -C target/digestwerk checkout --detach "$pin"
+PYTHONPATH=target/digestwerk python3 proof/rollback.py
+```
+
+**OpenShift requires an approved test namespace.** Keep `DIGESTWERK_REGISTRY_ONLY` unset or true. Before enabling rollout, configure the scoped `DZP_FCS_OPENSHIFT_KUBECONFIG` and writable ephemeral mounts for Tomcat's `webapps`, `work`, `temp` and `logs`. Verify ImageStream import, deployment trigger, Ready status and restored Pod `imageID` in the approved namespace.
 
 ## Configure
 
@@ -105,4 +132,4 @@ This serves `/app/dzp-fcs` and publishes that path in Explain. If the proxy **st
 - [Development](docs/development.md): package map, tests, SRU/FCS behavior, known limitations and Solr tuning.
 - [Upstream issue drafts](docs/upstream-issues.md): versioned reproductions and specification discrepancies.
 - [Logging](docs/logging.md): events, timings and usage statistics.
-- [Container registry](https://github.com/mbuechner/dzp-fcs/pkgs/container/dzp-fcs) · [License](LICENSE)
+- [Container registry](https://github.com/mbuechner/dzp-fcs/pkgs/container/dzp-fcs%2Fdzp-fcs) · [License](LICENSE)
