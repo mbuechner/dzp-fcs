@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>mbuechner/digestwerk"],
+  "packageRules": [
+    {
+      "description": "Merge manually until main enforces dzp-fcs / checks.",
+      "matchManagers": ["dockerfile", "maven"],
+      "automerge": false
+    },
+    {
+      "matchPackageNames": ["eu.clarin.**"],
+      "registryUrls": ["https://nexus.clarin.eu/repository/Clarin/"]
+    }
+  ]
+}
